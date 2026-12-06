@@ -1,14 +1,20 @@
 # Leaffliction
 # The programs of the subject are at the root; the code is in leaffliction/.
+# On 42 computers .school.env (written by `make school`) is loaded here: caches in sgoinfre, DOCKER_HOST.
+-include .school.env
 
-PYTHON    ?= python3
+PYTHON    ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+SHA1      := $(shell command -v shasum >/dev/null 2>&1 && echo shasum || echo sha1sum)
+L         ?=
+D         ?=
 DATASET   ?= images
 LEARNINGS ?= learnings.zip
 IMAGE     ?= leaffliction
 PORT      ?= 8042
 
-.PHONY: help install lint test distribution augment transform train sign \
-	predict check-signature visual docker-build docker-visual docker-test clean
+.PHONY: help install lint test check distribution augment transform train sign \
+	predict check-signature visual docker-build docker-visual docker-test clean \
+	school school-docker purge
 
 help:
 	@echo "make install          pip install -r requirements.txt"
@@ -24,6 +30,12 @@ help:
 	@echo "make visual           3D tour on http://127.0.0.1:$(PORT)"
 	@echo "make docker-visual    the same in Docker ($(LEARNINGS) is mounted read-only)"
 	@echo "make docker-test      lint + tests in Docker"
+	@echo "make check            signature + lint + tests"
+	@echo
+	@echo " 42 school computers (heavy data in sgoinfre, see scripts/school_setup.sh --help)"
+	@echo "make school L=learnings.zip [D=leaves.zip]   venv + data into sgoinfre, links here"
+	@echo "make school-docker L=...  the same + Docker image (store moved out of home)"
+	@echo "make purge            after the defense: remove what make school created"
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -53,7 +65,9 @@ predict:
 	$(PYTHON) predict.py learnings/validation -m $(LEARNINGS)
 
 check-signature:
-	shasum $(LEARNINGS) | diff - signature.txt && echo "signature OK"
+	$(SHA1) $(LEARNINGS) | diff - signature.txt && echo "signature OK"
+
+check: check-signature lint test
 
 visual:
 	$(PYTHON) visualizer/server.py --port $(PORT) --learnings $(LEARNINGS)
@@ -64,10 +78,21 @@ docker-build:
 docker-visual: docker-build
 	@echo "3D tour: http://127.0.0.1:$(PORT)/tour3d.html"
 	docker run --rm -it -e PUBLIC_PORT=$(PORT) -p $(PORT):8000 \
-		-v "$(abspath $(LEARNINGS))":/data/learnings.zip:ro $(IMAGE)
+		-v "$(or $(realpath $(LEARNINGS)),$(abspath $(LEARNINGS)))":/data/learnings.zip:ro $(IMAGE)
 
 docker-test: docker-build
 	docker run --rm $(IMAGE) sh -c "python -m flake8 . && python tests/test_layers.py"
 
 clean:
 	rm -rf __pycache__ */__pycache__ */*/__pycache__ augmented_directory
+
+SCHOOL = ./scripts/school_setup.sh $(if $(L),--learnings "$(L)",) $(if $(D),--leaves "$(D)",)
+
+school:
+	$(SCHOOL)
+
+school-docker:
+	$(SCHOOL) --docker
+
+purge:
+	./scripts/school_setup.sh --uninstall

@@ -35,6 +35,7 @@ Leaffliction/
 ├── visualizer/            3D-тур по пайплайну с формулами и кодом
 ├── tests/test_layers.py   тесты каждого слоя на синтетических картинках
 ├── demo/                  веб-страница: загрузить лист и получить диагноз
+├── scripts/school_setup.sh  установка на компьютере 42 (make school)
 ├── Makefile, Dockerfile
 └── requirements.txt
 ```
@@ -64,6 +65,34 @@ pip install -r requirements.txt
 ```bash
 shasum learnings.zip | diff - signature.txt   # пустой вывод = совпало
 ```
+
+## Запуск в школе 42
+
+На компьютерах 42 маленькая квота в home, поэтому всё тяжёлое
+(virtualenv с torch на ~1 ГБ, `learnings.zip`, распакованные `learnings/` и `images/`)
+кладётся в `/sgoinfre/goinfre/Perso/$USER/leaffliction`. В проекте остаются
+только ссылки, и команды из чек-листа работают без изменений.
+
+```bash
+git clone https://github.com/fuserwyn/Leaffliction.git leaffliction && cd leaffliction
+make school L=~/Downloads/learnings.zip D=~/Downloads/leaves.zip
+source .venv/bin/activate
+make check                 # подпись + flake8 + тесты
+./Distribution.py images   # дальше по чек-листу
+make visual                # 3D-тур на http://127.0.0.1:8042
+
+make purge                 # после защиты: удалить всё, что создал make school
+```
+
+- `L=` — подписанный `learnings.zip`. Скрипт его **копирует** (оригинал не трогается)
+  и сразу сверяет sha1 с `signature.txt`. Без `L=` он ищет файл в проекте,
+  `~/Downloads`, `~/goinfre` и в sgoinfre.
+- `D=` — `leaves.zip` с датасетом (нужен для частей 1–3 на `images/`).
+- torch ставится в CPU-сборке: CUDA-версия весит несколько ГБ.
+- `make school-docker L=...` — то же плюс Docker-образ визуализатора
+  (хранилище образов переносится из home в sgoinfre, Podman тоже поддерживается).
+- Повторный запуск безопасен: готовые шаги пропускаются.
+  Все опции: `./scripts/school_setup.sh --help`.
 
 ## Модель
 

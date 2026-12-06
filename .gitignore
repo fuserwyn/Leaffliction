@@ -14,3 +14,4 @@ Grape/
 .DS_Store
 .pytest_cache/
 DEFENSE.md
+.school.env
