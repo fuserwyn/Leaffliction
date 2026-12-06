@@ -68,14 +68,17 @@ sign:
 	$(PYTHON) train.py $(DATASET) --sign
 
 predict:
+	@[ -f $(LEARNINGS) ] || { echo "$(LEARNINGS) not found: it is not in git (copy the signed one here,"; echo "  on a 42 computer: make school L=/sgoinfre/goinfre/Perso/$$USER/learnings.zip). Do not retrain: the hash would change."; exit 1; }
 	$(PYTHON) predict.py learnings/validation -m $(LEARNINGS)
 
 check-signature:
+	@[ -f $(LEARNINGS) ] || { echo "$(LEARNINGS) not found: it is not in git (copy the signed one here,"; echo "  on a 42 computer: make school L=/sgoinfre/goinfre/Perso/$$USER/learnings.zip). Do not retrain: the hash would change."; exit 1; }
 	$(SHA1) $(LEARNINGS) | diff - signature.txt && echo "signature OK"
 
 check: check-signature lint test
 
 visual:
+	@[ -f $(LEARNINGS) ] || { echo "$(LEARNINGS) not found: it is not in git (copy the signed one here,"; echo "  on a 42 computer: make school L=/sgoinfre/goinfre/Perso/$$USER/learnings.zip). Do not retrain: the hash would change."; exit 1; }
 	$(PYTHON) visualizer/server.py --port $(PORT) --learnings $(LEARNINGS)
 
 docker-build:

@@ -338,6 +338,9 @@ fi
 # ------------------------------------------------------------------ summary
 echo
 say "Ready in $((SECONDS - T0)) s.  Home: $(du -sh "$ROOT" 2>/dev/null | cut -f1) clone;  sgoinfre: $(du -sh "$SGO" 2>/dev/null | cut -f1)"
+[[ -f learnings.zip ]] || echo "
+  ${R}${B}learnings.zip is missing${N}: Part 4, make predict/visual/check-signature need it. It is not in git:
+  copy YOUR signed file (do not retrain) to $SGO_BASE/ and run  make school L=$SGO_BASE/learnings.zip"
 cat <<EOF
 
   ${B}source .venv/bin/activate${N}     # then the checklist commands as they are: ./Distribution.py images ...
