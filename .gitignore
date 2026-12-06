@@ -1,0 +1,16 @@
+# data set, learnings and local tools are not pushed (signature.txt is)
+.venv/
+__pycache__/
+*.zip
+learnings/
+augmented_directory/
+images/
+Apple/
+Grape/
+*.JPG
+*.jpg
+*.png
+*.pdf
+.DS_Store
+.pytest_cache/
+DEFENSE.md

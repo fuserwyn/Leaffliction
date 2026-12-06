@@ -1,0 +1,16 @@
+# Build context = project root. Only the code goes into the images;
+# the data set and the learnings are mounted at run time.
+*
+!requirements.txt
+!.flake8
+!Makefile
+!Distribution.py
+!Augmentation.py
+!Transformation.py
+!train.py
+!predict.py
+!leaffliction/
+!visualizer/
+!tests/
+!demo/
+**/__pycache__

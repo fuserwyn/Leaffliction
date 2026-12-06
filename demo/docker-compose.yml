@@ -1,0 +1,14 @@
+services:
+  leaffliction-demo:
+    build:
+      context: ..
+      dockerfile: demo/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      LEARNINGS_PATH: /data/learnings.zip
+      DATA_PATH: /data/images
+    volumes:
+      - ../learnings.zip:/data/learnings.zip:ro
+      - ../images:/data/images:ro

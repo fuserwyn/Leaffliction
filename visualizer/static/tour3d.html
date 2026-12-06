@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaffliction · 3D</title>
+  <link rel="stylesheet" href="tour3d.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<header class="bar">
+  <div class="bar-row">
+    <div class="brand">Leaffliction · 3D<small id="topo"></small></div>
+    <nav class="chapters" id="chapters"></nav>
+    <div class="pick">
+      <select id="cls" title="Класс картинки из validation"></select>
+      <button id="idxPrev" title="Предыдущая картинка">‹</button>
+      <span id="idx"></span>
+      <button id="idxNext" title="Следующая картинка">›</button>
+    </div>
+  </div>
+  <div class="progress"><div id="progress"></div></div>
+</header>
+
+<aside class="code-dock" id="codeDock"></aside>
+<main class="stage" id="stage"></main>
+<div class="caption" id="caption"></div>
+
+<footer class="controls">
+  <button id="prev" title="Предыдущий слайд (←)">◀ Назад</button>
+  <button id="play" class="primary" title="Автопоказ (P)">▶ Play</button>
+  <button id="next" title="Следующий шаг (→ или пробел)">Дальше ▶</button>
+  <span class="count" id="count"></span>
+  <button id="full" title="Полный экран (F)">⛶</button>
+  <button id="codeToggle" title="Показать или скрыть код (C)">{ }</button>
+  <span class="keys">→ / пробел: дальше · ←: назад · P: автопоказ · наведите на формулу: её код · C: код · мышь: вращать · колесо: зум</span>
+</footer>
+
+<div class="loading" id="loading">Прогоняю картинку через сеть и строю 3D-сцену…</div>
+<script src="vendor/three.min.js"></script>
+<script src="scene.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>

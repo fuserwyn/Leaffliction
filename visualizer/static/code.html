@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Source Viewer</title>
+  <style>
+    :root { --ink: #eef1fb; --muted: #9aa6c4; --accent: #8fe388; --accent2: #f5b54a; --bg: #0a120d;
+      --mono: "SF Mono", Menlo, Consolas, monospace; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+    .viewer { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .path { font: 13px var(--mono); color: var(--accent); margin-bottom: 16px; }
+    .path a { color: var(--accent2); margin-left: 12px; text-decoration: none; }
+    pre.code { margin: 0; padding: 10px 0; font: 13px/1.6 var(--mono); color: #d6def5; overflow-x: auto;
+      border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.02); }
+    .ln { display: block; padding: 0 14px; white-space: pre; }
+    .ln i { color: #56617f; font-style: normal; display: inline-block; width: 40px; user-select: none; }
+    .ln.hl { background: rgba(245,181,74,.16); box-shadow: inset 3px 0 0 var(--accent); }
+    .tok-k { color: #c792ea; } .tok-s { color: #c3e88d; } .tok-c { color: #6b7699; font-style: italic; }
+    .tok-n { color: #f78c6c; } .tok-f { color: #82aaff; } .tok-self { color: #ff8a8a; }
+  </style>
+</head>
+<body>
+<div class="viewer">
+  <h1 id="title">Loading…</h1>
+  <div class="path"><span id="path"></span><a href="tour3d.html">← назад к туру</a></div>
+  <pre class="code" id="code"></pre>
+</div>
+<script src="code.js"></script>
+</body>
+</html>
