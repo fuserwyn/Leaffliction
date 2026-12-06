@@ -14,7 +14,7 @@ PORT      ?= 8042
 
 .PHONY: help install lint test check distribution augment transform train sign \
 	predict check-signature visual docker-build docker-visual docker-test clean \
-	school school-docker purge
+	school school-docker purge free-home
 
 help:
 	@echo "make install          pip install -r requirements.txt"
@@ -36,9 +36,15 @@ help:
 	@echo "make school L=learnings.zip [D=leaves.zip]   venv + data into sgoinfre, links here"
 	@echo "make school-docker L=...  the same + Docker image (store moved out of home)"
 	@echo "make purge            after the defense: remove what make school created"
+	@echo "make free-home        home full? pip cache + CUDA torch out of ~/.local (asks first)"
 
+# CPU torch first: a plain `pip install torch` on Linux pulls the CUDA build (~3 GB).
+# Outside a virtualenv on Linux it refuses: on a 42 computer that fills home; use `make school`.
 install:
-	$(PYTHON) -m pip install -r requirements.txt
+	@[ -n "$$VIRTUAL_ENV" ] || [ -x .venv/bin/python ] || [ "$$(uname -s)" != Linux ] || \
+		{ echo "no virtualenv: on a 42 computer run  make school  (a plain install fills home)"; exit 1; }
+	$(PYTHON) -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+	$(PYTHON) -m pip install --no-cache-dir -r requirements.txt
 
 lint:
 	$(PYTHON) -m flake8 .
@@ -96,3 +102,6 @@ school-docker:
 
 purge:
 	./scripts/school_setup.sh --uninstall
+
+free-home:
+	./scripts/school_setup.sh --free-home

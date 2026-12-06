@@ -91,6 +91,9 @@ make purge                 # после защиты: удалить всё, ч�
 - torch ставится в CPU-сборке: CUDA-версия весит несколько ГБ.
 - `make school-docker L=...` — то же плюс Docker-образ визуализатора
   (хранилище образов переносится из home в sgoinfre, Podman тоже поддерживается).
+- Не запускайте в школе `make install` или `pip install -r requirements.txt` без venv:
+  pip поставит CUDA-сборку torch (~3 ГБ) в home и забьёт квоту. Если это уже случилось,
+  `make free-home` покажет, что занято, и после подтверждения очистит кеш pip и удалит torch/nvidia из `~/.local`.
 - Повторный запуск безопасен: готовые шаги пропускаются.
   Все опции: `./scripts/school_setup.sh --help`.
 

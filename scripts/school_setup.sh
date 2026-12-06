@@ -24,11 +24,13 @@
 #   --no-check         skip flake8 + tests + signature at the end (~20 s)
 #   --yes              do not ask before moving Docker's image store out of home
 #   --uninstall        remove everything this script created (the clone and your original zips are kept)
+#   --free-home        home full? (e.g. after a plain `pip install -r requirements.txt`: CUDA torch, ~3 GB)
+#                      pip cache purge + pip uninstall of torch/nvidia/cuda --user packages, asks first
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 SGO_BASE="/sgoinfre/goinfre/Perso/$USER"; SGO=""; LEARN_SRC=""; LEAVES_SRC=""
-DOCKER=0; CHECK=1; YES=0; UNINSTALL=0
+DOCKER=0; CHECK=1; YES=0; UNINSTALL=0; FREE_HOME=0
 args=()
 for a in "$@"; do   # a chat or an editor may turn "--sgo" into "—sgo" / "–sgo": accept those too
   case "$a" in —*) a="--${a#—}" ;; –*) a="--${a#–}" ;; esac
@@ -44,7 +46,8 @@ while [[ $# -gt 0 ]]; do
     --no-check) CHECK=0; shift ;;
     --yes|-y) YES=1; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
-    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+    --free-home) FREE_HOME=1; shift ;;
+    -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     *) echo "unknown option $1 (see --help)"; exit 2 ;;
   esac
 done
@@ -78,6 +81,38 @@ find_file() {
     [[ -f "$c" && ! -L "$c" ]] && { echo "$c"; return; }
   done
 }
+
+# ------------------------------------------------------------------ free home
+# What a pip install outside a virtualenv leaves in home: the wheel cache and --user packages.
+# Only torch and its CUDA companions are uninstalled: other --user packages may belong to other projects.
+home_report() {
+  local d
+  du -sh "$HOME/.cache/pip" 2>/dev/null | sed 's/^/      /'
+  for d in "$HOME"/.local/lib/python3*/site-packages; do
+    [[ -d "$d" ]] && du -shc "$d"/torch "$d"/nvidia "$d"/triton "$d"/cuda* 2>/dev/null | tail -1 \
+      | sed "s|total|torch + nvidia + cuda in $d|;s/^/      /"
+  done
+}
+if [[ $FREE_HOME == 1 ]]; then
+  say "Freeing home ($(df -h "$HOME" | awk 'NR==2{print $4}') free now)"
+  home_report
+  PKGS=$(python3 -m pip list --user --format=freeze 2>/dev/null | cut -d= -f1 \
+         | grep -iE '^(torch|torchvision|torchaudio|triton|nvidia-.*|cuda-bindings|cuda-pathfinder|cuda-toolkit)$' | xargs)
+  [[ -n "$PKGS" ]] && echo "      --user packages: $PKGS"
+  read -r -p "  pip cache purge${PKGS:+ and pip uninstall these packages}? [y/N] " a
+  [[ "$a" =~ ^[Yy] ]] || { echo "  cancelled"; exit 0; }
+  python3 -m pip cache purge >/dev/null 2>&1 && ok "pip cache emptied"
+  if [[ -n "$PKGS" ]]; then
+    python3 -m pip uninstall -y -q $PKGS 2>/dev/null && ok "uninstalled $PKGS" || warn "pip uninstall reported errors"
+  fi
+  # an install killed by "No space left" can leave folders pip no longer knows: listed, not deleted
+  for d in "$HOME"/.local/lib/python3*/site-packages; do
+    left=$(cd "$d" 2>/dev/null && ls -d nvidia torch triton '~'* 2>/dev/null | xargs)
+    [[ -n "$left" ]] && warn "left over in $d: $left  (half-installed; delete them by hand if you do not need them)"
+  done
+  ok "home has $(df -h "$HOME" | awk 'NR==2{print $4}') free"
+  exit 0
+fi
 
 # ------------------------------------------------------------------ uninstall
 if [[ $UNINSTALL == 1 ]]; then
@@ -120,6 +155,12 @@ fi
 mkdir -p "$SGO" "$LOGS" "$STATE" "$DATA" && chmod 700 "$SGO" || die "cannot write $SGO"
 did setup || mark setup
 ok "data in $SGO ($(df -h "$SGO" | awk 'NR==2{print $4}') free), home has $(df -h "$HOME" | awk 'NR==2{print $4}') free"
+# even the symlinks and .school.env need a little room in home
+if [[ "$(df -Pk "$HOME" | awk 'NR==2{print $4}')" -lt 20480 ]]; then
+  warn "home is full ($(df -h "$HOME" | awk 'NR==2{print $4}') free). Usually a pip install outside a virtualenv:"
+  home_report
+  die "free it with:  make free-home   (asks first), then:  make school"
+fi
 
 # a project path -> a folder in $SGO/data. A real folder already there is left alone (never deleted).
 link_dir() {
@@ -135,7 +176,7 @@ say "2. Python environment (CPU torch, in sgoinfre)"
 command -v python3 >/dev/null || die "no python3"
 PYV=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' || die "python3 $PYV is too old (need 3.9+)"
-export PIP_CACHE_DIR="$SGO/pip-cache"
+export PIP_CACHE_DIR="$SGO/pip-cache" TMPDIR="$SGO/tmp"; mkdir -p "$TMPDIR"
 VENV_OK=0
 if [[ -d .venv && ! -L .venv ]]; then
   warn "./.venv is a real folder: using it as it is"
