@@ -95,6 +95,24 @@ make purge                 # после защиты: удалить всё, ч�
   pip поставит CUDA-сборку torch (~3 ГБ) в home и забьёт квоту. Если это уже случилось,
   `make free-home` покажет, что занято, и после подтверждения очистит кеш pip и удалит torch/nvidia из `~/.local`.
 - Повторный запуск безопасен: готовые шаги пропускаются.
+
+### Обучение в школе и защита на компе проверяющего
+
+```bash
+# до защиты, в своей сессии (после make school D=.../leaves.zip)
+make train-school      # обучение на CPU в фоне, zip в sgoinfre, подпись, спросит про git push
+make train-log         # снова следить за обучением (и завершить, если терминал закрывали)
+make share             # положить подписанный zip в /sgoinfre/goinfre/Perso/$USER/leaffliction-share
+
+# на компе проверяющего
+git clone https://github.com/fuserwyn/Leaffliction.git leaffliction && cd leaffliction
+make school            # найдёт zip на sgoinfre по sha1 из signature.txt
+make check-signature   # signature OK
+```
+
+Обучать во время защиты нельзя: каждое обучение даёт новый zip с другим sha1,
+и он не совпадёт с `signature.txt` в git. Повторное обучение без `FORCE=1` скрипт не запустит.
+sgoinfre, а не goinfre: goinfre есть только на одном компе, sgoinfre видят все компы школы.
   Все опции: `./scripts/school_setup.sh --help`.
 
 ## Модель

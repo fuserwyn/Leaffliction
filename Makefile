@@ -7,6 +7,8 @@ PYTHON    ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 SHA1      := $(shell command -v shasum >/dev/null 2>&1 && echo shasum || echo sha1sum)
 L         ?=
 D         ?=
+E         ?= 15
+FORCE     ?=
 DATASET   ?= images
 LEARNINGS ?= learnings.zip
 IMAGE     ?= leaffliction
@@ -14,7 +16,7 @@ PORT      ?= 8042
 
 .PHONY: help install lint test check distribution augment transform train sign \
 	predict check-signature visual docker-build docker-visual docker-test clean \
-	school school-docker purge free-home
+	school school-docker purge free-home train-school train-log share
 
 help:
 	@echo "make install          pip install -r requirements.txt"
@@ -37,6 +39,10 @@ help:
 	@echo "make school-docker L=...  the same + Docker image (store moved out of home)"
 	@echo "make purge            after the defense: remove what make school created"
 	@echo "make free-home        home full? pip cache + CUDA torch out of ~/.local (asks first)"
+	@echo "make train-school     before the defense: train on CPU, sign, zip to sgoinfre, push signature"
+	@echo "                      (E=epochs, FORCE=1 to replace a learnings.zip; scripts/school_train.sh --help)"
+	@echo "make train-log        follow the training again (and finish it if the terminal was closed)"
+	@echo "make share            put the signed zip where the evaluator's computer can read it"
 
 # CPU torch first: a plain `pip install torch` on Linux pulls the CUDA build (~3 GB).
 # Outside a virtualenv on Linux it refuses: on a 42 computer that fills home; use `make school`.
@@ -108,3 +114,12 @@ purge:
 
 free-home:
 	./scripts/school_setup.sh --free-home
+
+train-school:
+	./scripts/school_train.sh --epochs $(E) $(if $(FORCE),--force,)
+
+train-log:
+	./scripts/school_train.sh --log
+
+share:
+	./scripts/school_train.sh --share

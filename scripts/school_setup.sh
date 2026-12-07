@@ -212,6 +212,14 @@ say "3. learnings.zip and the data set"
 EXPECTED=$(awk '{print $1}' signature.txt)
 SIG_OK=0
 [[ -z "$LEARN_SRC" ]] && LEARN_SRC=$(find_file learnings.zip)
+# Evaluator's computer: the student's signed zip, shared on sgoinfre by `make share`, found by its sha1
+# (only a zip whose sha1 is the one of signature.txt in this clone is taken).
+if [[ -z "$LEARN_SRC" && ! -f learnings.zip ]]; then
+  for c in "${LEAF_SHARE_ROOT:-/sgoinfre/goinfre/Perso}"/*/leaffliction-share/learnings.zip; do
+    [[ -r "$c" ]] || continue
+    if [[ "$(sha "$c")" == "$EXPECTED" ]]; then LEARN_SRC="$c"; ok "found by its sha1: $c"; break; fi
+  done
+fi
 if [[ -L learnings.zip && -f learnings.zip && -z "$LEARN_SRC" ]]; then
   LEARN_SRC=""; ok "learnings.zip already linked to $(readlink learnings.zip)"
 elif [[ -n "$LEARN_SRC" ]]; then
