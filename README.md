@@ -68,6 +68,8 @@ shasum learnings.zip | diff - signature.txt   # пустой вывод = сов
 
 ## Запуск в школе 42
 
+Пошагово (обучение, vogsphere, защита на компе проверяющего): [SCHOOL.md](SCHOOL.md).
+
 На компьютерах 42 маленькая квота в home, поэтому всё тяжёлое
 (virtualenv с torch на ~1 ГБ, `learnings.zip`, распакованные `learnings/` и `images/`)
 кладётся в `/sgoinfre/goinfre/Perso/$USER/leaffliction`. В проекте остаются

@@ -42,7 +42,8 @@ def main():
         classes = find_class_dirs(args.path)
         if not classes:
             sys.exit(f"Error: no images found in {args.path}")
-        if os.path.exists(args.output):
+        # an empty directory is fine (on 42 computers it is a link to sgoinfre)
+        if os.path.exists(args.output) and os.listdir(args.output):
             sys.exit(f"Error: {args.output} already exists")
         balance_classes(classes, args.path, args.output, rng)
         print(f"Balanced data set written to {args.output}")
